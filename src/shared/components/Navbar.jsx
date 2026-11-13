@@ -292,7 +292,6 @@ const Navbar = () => {
 
     const remainingClasses = calculateRemainingClasses()
 
-    // UserInfoCard - Solo desktop
     const UserInfoCard = () => {
         if (!isAuthenticated) return null
 
@@ -300,6 +299,9 @@ const Navbar = () => {
         const handleCardClick = () => {
             navigate('/profile')
         }
+
+        // Verificamos si el plan está activo (usando isActive del backend)
+        const hasActivePlan = planInfo?.isActive === true
 
         return (
             <div
@@ -318,11 +320,13 @@ const Navbar = () => {
                 {isClient && (
                     <div className="user-info-details">
                         <div className="user-info-plan">
-                            {planInfo?.planName ? planInfo.planName : t('noPlan')}
+                            {hasActivePlan && planInfo?.planName 
+                                ? planInfo.planName 
+                                : t('noPlan')}
                         </div>
                         <div className="user-info-divider"></div>
                         <div className="user-info-credits">
-                            {planInfo?.planId
+                            {hasActivePlan
                                 ? `${t('credits')}: ${remainingClasses}`
                                 : t('noCredits')
                             }

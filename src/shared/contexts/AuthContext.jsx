@@ -1,5 +1,6 @@
-import { createContext, useContext, useState, useEffect } from 'react'
+import { createContext, useContext, useState, useEffect, useCallback } from 'react'
 import authService from '@/shared/services/authService'
+import userService from '@/shared/services/userService'
 import { isTokenExpired } from '@/utils/decodeJwt'
 
 const AuthContext = createContext(null)
@@ -8,18 +9,46 @@ export function AuthProvider({ children }) {
     const [user, setUser] = useState(null)
     const [loading, setLoading] = useState(true)
 
+    const refreshUser = useCallback(async () => {
+        try {
+            const planStatus = await userService.getMyPlanStatus()
+            
+            // Determinamos si el plan está activo según la fecha y el backend
+            const isPlanActive = planStatus?.isActive ?? false;
+            const hasPlan = isPlanActive && Boolean(planStatus?.planId || planStatus?.planName);
+            
+            setUser((prev) => {
+                const current = prev || JSON.parse(localStorage.getItem('user') || 'null')
+                if (!current) return prev
+                const updated = {
+                    ...current,
+                    hasPlan: hasPlan,
+                    planName: isPlanActive ? planStatus?.planName : null,
+                    planIsActive: isPlanActive,
+                    subscriptionEndDate: planStatus?.subscriptionEndDate
+                }
+                localStorage.setItem('user', JSON.stringify(updated))
+                return updated
+            })
+            return planStatus
+        } catch (error) {
+            console.error('Error al refrescar el estado del usuario:', error)
+        }
+    }, [])
+
     useEffect(() => {
         const token = localStorage.getItem('token')
         const storedUser = localStorage.getItem('user')
 
         if (token && storedUser && !isTokenExpired(token)) {
             setUser(JSON.parse(storedUser))
+            refreshUser()
         } else {
             localStorage.removeItem('token')
             localStorage.removeItem('user')
         }
         setLoading(false)
-    }, [])
+    }, [refreshUser])
 
     const login = async (email, password) => {
         const {
@@ -95,6 +124,7 @@ export function AuthProvider({ children }) {
         register,
         logout,
         updateUser,
+        refreshUser,
     }
 
     return <AuthContext.Provider value={value}>{children}</AuthContext.Provider>

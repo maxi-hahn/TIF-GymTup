@@ -1,36 +1,30 @@
-import { useEffect } from 'react';
-import { useNavigate, useSearchParams } from 'react-router-dom';
-import './PaymentSuccessPage.css';
+import { useEffect } from 'react'
+import { useNavigate, useSearchParams } from 'react-router-dom'
+import { useAuth } from '@/shared/contexts/AuthContext'
+import './PaymentSuccessPage.css'
 
 const PaymentSuccessPage = () => {
   const navigate = useNavigate()
-  const { updateUser } = useAuth()
+  const { refreshUser } = useAuth()
   const [searchParams] = useSearchParams()
-  
+
   const status = searchParams.get('status') || 'success'
+  const isSuccess = status === 'approved' || status === 'success'
 
   useEffect(() => {
-    const refreshUserPlan = async () => {
+    const handlePaymentSuccess = async () => {
       try {
-        const planStatus = await userService.getMyPlanStatus()
-        
-        // Actualizar el usuario en AuthContext
-        updateUser({
-          hasPlan: true,
-          planName: planStatus.planName,
-        })
-        
-        // Disparar evento para que Navbar actualice
+        await refreshUser()
         window.dispatchEvent(new Event('planUpdated'))
       } catch (error) {
         console.error('Error actualizando plan:', error)
       }
     }
-    
-    if (status === 'approved' || status === 'success') {
-      refreshUserPlan()
+
+    if (isSuccess) {
+      handlePaymentSuccess()
     }
-  }, [status, updateUser])
+  }, [isSuccess, refreshUser])
 
   return (
     <div className="payment-result-container">
@@ -56,7 +50,7 @@ const PaymentSuccessPage = () => {
             </p>
           </>
         )}
-        
+
         <div className="payment-buttons">
           <button
             onClick={() => navigate('/plans')}
@@ -73,7 +67,7 @@ const PaymentSuccessPage = () => {
         </div>
       </div>
     </div>
-  );
-};
+  )
+}
 
-export default PaymentSuccessPage;
+export default PaymentSuccessPage

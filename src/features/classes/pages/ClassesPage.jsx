@@ -19,7 +19,7 @@ const ClassesPage = () => {
   const [scheduleToCancel, setScheduleToCancel] = useState(null)
 
   const { t } = useTranslation('classes')
-  const { user } = useAuth()
+  const { user, refreshUser } = useAuth()
 
   const isAdmin = user?.rol === 'Admin' || user?.rol === 'SysAdmin'
   const isClient = user?.rol === 'Client'
@@ -37,8 +37,9 @@ const ClassesPage = () => {
   }, [])
 
   useEffect(() => {
+    refreshUser() 
     loadData()
-  }, [loadData])
+  }, [loadData, refreshUser])
 
   const openCancelModal = (scheduleId) => {
     setScheduleToCancel(scheduleId)
@@ -59,13 +60,24 @@ const ClassesPage = () => {
       await inscriptionService.enroll(scheduleId)
       toast.success(t('enrollmentSuccess'))
       
-      // Disparar evento para actualizar navbar
       window.dispatchEvent(new Event('planUpdated'))
       window.dispatchEvent(new Event('notificationsUpdated'))
 
+      // SOLUCIÓN: Actualizamos el estado local de la clase inmediatamente
+      setClasses(prevClasses => 
+        prevClasses.map(cls => ({
+          ...cls,
+          schedules: cls.schedules.map(sch => 
+            sch.id === scheduleId ? { ...sch, isEnrolled: true } : sch
+          )
+        }))
+      )
 
-      await loadData()
+      await loadData() // Después confirmamos con el backend
     } catch (error) {
+      if (error.response?.data?.code === 'PLAN_INACTIVE' || error.response?.data?.code === 'PLAN_REQUIRED') {
+          await refreshUser() // Actualiza el navbar al instante
+      }
       handleBackendError(error, navigate, t)
     } finally {
       setLoadingSchedule(null)
@@ -73,21 +85,33 @@ const ClassesPage = () => {
 }
 
 const handleCancel = async (scheduleId) => {
-    try {
-      setLoadingSchedule(scheduleId)
-      await inscriptionService.cancel(scheduleId)
-      toast.success(t('cancelSuccess'))
-      
-      // Disparar evento para actualizar navbar
-      window.dispatchEvent(new Event('planUpdated'))
-      window.dispatchEvent(new Event('notificationsUpdated'))
+  try {
+    setLoadingSchedule(scheduleId)
+    await inscriptionService.cancel(scheduleId)
+    toast.success(t('cancelSuccess'))
+    
+    window.dispatchEvent(new Event('planUpdated'))
+    window.dispatchEvent(new Event('notificationsUpdated'))
 
-      await loadData()
-    } catch (error) {
-      handleBackendError(error, navigate, t)
-    } finally {
-      setLoadingSchedule(null)
+    // SOLUCIÓN: Actualizamos el estado local inmediatamente
+    setClasses(prevClasses => 
+      prevClasses.map(cls => ({
+        ...cls,
+        schedules: cls.schedules.map(sch => 
+          sch.id === scheduleId ? { ...sch, isEnrolled: false } : sch
+        )
+      }))
+    )
+
+    await loadData()
+  } catch (error) {
+    if (error.response?.data?.code === 'PLAN_INACTIVE' || error.response?.data?.code === 'PLAN_REQUIRED') {
+        await refreshUser() // Actualiza el navbar al instante
     }
+    handleBackendError(error, navigate, t)
+  } finally {
+    setLoadingSchedule(null)
+  }
 }
 
   const handleDisable = async (gymClass) => {
