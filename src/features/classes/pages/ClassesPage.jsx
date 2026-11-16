@@ -37,10 +37,11 @@ const ClassesPage = () => {
   }, [])
 
   useEffect(() => {
-    refreshUser() 
+    if (user) {
+      refreshUser() 
+    }
     loadData()
-  }, [loadData, refreshUser])
-
+  }, [loadData, refreshUser, user]) 
   const openCancelModal = (scheduleId) => {
     setScheduleToCancel(scheduleId)
   }

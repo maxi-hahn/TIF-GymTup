@@ -119,12 +119,18 @@ const ClassCardBack = ({
         )}
 
         {(() => {
-          const daysOrderMap = { 1: 1, 2: 2, 3: 3, 4: 4, 5: 5, 6: 6, 0: 7 }
+          // Usamos la fecha de la próxima clase (nextClassDate) para ordenar.
+          // Las fechas más cercanas van primero.
           const sortedSchedules = [...gymClass.schedules].sort((a, b) => {
-            const orderA = daysOrderMap[a.dayOfWeek] ?? 99
-            const orderB = daysOrderMap[b.dayOfWeek] ?? 99
-            if (orderA !== orderB) return orderA - orderB
-            return (a.startTime || '').localeCompare(b.startTime || '')
+            const dateA = a.nextClassDate ? new Date(a.nextClassDate).getTime() : Infinity
+            const dateB = b.nextClassDate ? new Date(b.nextClassDate).getTime() : Infinity
+            
+            // Si las fechas son iguales, ordenamos por hora de inicio
+            if (dateA === dateB) {
+              return (a.startTime || '').localeCompare(b.startTime || '')
+            }
+            
+            return dateA - dateB
           })
 
           return sortedSchedules.map((schedule) => (
@@ -156,4 +162,4 @@ const ClassCardBack = ({
   )
 }
 
-export default ClassCardBack
+export default ClassCardBack
