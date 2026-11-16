@@ -1,15 +1,16 @@
 import { useTranslation } from 'react-i18next'
 import Button from '@/shared/components/Button'
-import { calculateNextClassDate, getTimeUntilText } from '@/utils/dateUtils'
+import dayOfWeekMap from '@/utils/dayOfWeekMap'
+import { getTimeUntilText, parseDate, getInscriptionDate, formatClassDate } from '@/utils/dateUtils'
 
-const dayNames = {
-  0: 'Domingo', 1: 'Lunes', 2: 'Martes', 3: 'Miércoles', 4: 'Jueves', 5: 'Viernes', 6: 'Sábado',
-  '0': 'Domingo', '1': 'Lunes', '2': 'Martes', '3': 'Miércoles', '4': 'Jueves', '5': 'Viernes', '6': 'Sábado',
-  'sunday': 'Domingo', 'monday': 'Lunes', 'tuesday': 'Martes', 'wednesday': 'Miércoles',
-  'thursday': 'Jueves', 'friday': 'Viernes', 'saturday': 'Sábado'
+const fallbackDayNames = {
+  0: 'Lunes', 1: 'Martes', 2: 'Miércoles', 3: 'Jueves', 4: 'Viernes', 5: 'Sábado', 6: 'Domingo',
+  '0': 'Lunes', '1': 'Martes', '2': 'Miércoles', '3': 'Jueves', '4': 'Viernes', '5': 'Sábado', '6': 'Domingo',
+  'monday': 'Lunes', 'tuesday': 'Martes', 'wednesday': 'Miércoles',
+  'thursday': 'Jueves', 'friday': 'Viernes', 'saturday': 'Sábado', 'sunday': 'Domingo'
 }
 
-const ClassItem = ({ item, onCancelClick }) => {
+const ClassItem = ({ item, isNext, onCancelClick }) => {
   const { t } = useTranslation(['profile', 'classes'])
 
   const className = item.className || item.schedule?.className || item.name || 'Clase'
@@ -17,32 +18,41 @@ const ClassItem = ({ item, onCancelClick }) => {
   const rawDay = item.day ?? item.schedule?.day ?? item.dayOfWeek ?? item.schedule?.dayOfWeek
   let dayName = ''
   if (rawDay !== undefined && rawDay !== null) {
-    dayName = dayNames[rawDay] || (typeof rawDay === 'string' && rawDay.length > 2 ? rawDay : `Día ${rawDay}`)
+    const key = dayOfWeekMap[rawDay]
+    dayName = key ? t(key, { ns: 'classes' }) : (fallbackDayNames[rawDay] || (typeof rawDay === 'string' && rawDay.length > 2 ? rawDay : `Día ${rawDay}`))
   }
 
   const startTime = item.startTime || item.schedule?.startTime || ''
   const endTime = item.endTime || item.schedule?.endTime || ''
   
-  // Calcular siempre la fecha exacta local para sincronizar con la tarjeta de clases
-  const classDateObj = calculateNextClassDate(rawDay, startTime) || (item.date ? new Date(item.date) : null)
+  // Usar item.classDate o item.schedule.nextClassDate
+  const rawDate = getInscriptionDate(item)
+  const classDateObj = parseDate(rawDate)
 
-  const dateStr = classDateObj ? classDateObj.toLocaleDateString('es-AR', {
-    day: 'numeric',
-    month: 'long',
-    year: 'numeric'
-  }) : null
+  // Comparar con el timestamp actual o isActive para determinar si ya pasó
+  const isPast = item.isActive === false || (classDateObj ? classDateObj.getTime() < Date.now() : item.isUpcoming === false)
+  const isUpcoming = !isPast
 
-  const timeUntilStr = getTimeUntilText(classDateObj)
-  const isUpcoming = item.isUpcoming !== false
+  const dateStr = formatClassDate(rawDate)
+  const timeUntilStr = isUpcoming ? getTimeUntilText(classDateObj) : ''
 
   return (
     <div className="profile-class-item">
       <div className="profile-class-main-info">
         <div className="profile-class-title-row">
           <h4 className="profile-class-name">{className}</h4>
-          <span className={`profile-badge ${isUpcoming ? 'profile-badge-active' : 'profile-badge-expired'}`}>
-            {isUpcoming ? t('classes.upcoming') : t('classes.passed')}
-          </span>
+          
+          {/* Etiqueta: Solo muestra "Próxima" si es la clase más cercana (o del mismo día) */}
+          {isUpcoming && isNext ? (
+            <span className="profile-badge profile-badge-active">
+              {t('classes.upcoming')}
+            </span>
+          ) : !isUpcoming ? (
+            <span className="profile-badge profile-badge-expired">
+              {t('classes.passed')}
+            </span>
+          ) : null}
+
           {timeUntilStr && (
             <span className="profile-badge profile-badge-role" style={{ color: '#24d1a7', borderColor: 'rgba(36, 209, 167, 0.3)' }}>
               ⏳ {timeUntilStr}

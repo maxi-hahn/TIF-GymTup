@@ -296,22 +296,14 @@ const Navbar = () => {
         if (!isAuthenticated) return null
 
         const cardClass = isClient ? 'user-info-card client' : 'user-info-card admin'
-        const handleCardClick = () => {
-            navigate('/profile')
-        }
-
         // Verificamos si el plan está activo (usando isActive del backend)
         const hasActivePlan = planInfo?.isActive === true
 
         return (
-            <div
+            <Link
+                to="/profile"
                 className={cardClass}
-                onClick={handleCardClick}
-                role="button"
-                tabIndex={0}
-                onKeyPress={(e) => {
-                    if (e.key === 'Enter') handleCardClick()
-                }}
+                style={{ textDecoration: 'none' }}
             >
                 <div className="user-info-name">
                     {user?.name}
@@ -333,7 +325,7 @@ const Navbar = () => {
                         </div>
                     </div>
                 )}
-            </div>
+            </Link>
         )
     }
 

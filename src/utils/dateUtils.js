@@ -1,7 +1,6 @@
 /**
  * Utilidad para calcular la fecha del próximo día de la semana correspondiente.
- * Convención de entrada: 1=Lunes, 2=Martes, 3=Miércoles, 4=Jueves, 5=Viernes, 6=Sábado, 0=Domingo
- * (En JavaScript Date getDay(): 0=Domingo, 1=Lunes, ..., 6=Sábado).
+ * Convención de entrada: 0=Lunes, 1=Martes, 2=Miércoles, 3=Jueves, 4=Viernes, 5=Sábado, 6=Domingo
  */
 export function calculateNextClassDate(targetDayOfWeek, startTimeStr) {
   if (targetDayOfWeek === undefined || targetDayOfWeek === null) return null
@@ -9,10 +8,18 @@ export function calculateNextClassDate(targetDayOfWeek, startTimeStr) {
   const now = new Date()
   const currentJsDay = now.getDay() // 0=Dom, 1=Lun, ..., 6=Sab
   
-  let targetJsDay = Number(targetDayOfWeek)
-  // Backend / App day convention: 1=Lunes, 2=Martes, 3=Miércoles, 4=Jueves, 5=Viernes, 6=Sábado, 0 o 7=Domingo
-  if (targetJsDay === 7) targetJsDay = 0
+  // Convertir convención de la app (0=Lun, 1=Mar, ..., 6=Dom) a convención JS (0=Dom, 1=Lun, ..., 6=Sab)
+  const appDayToJsDay = {
+    0: 1, // Lunes
+    1: 2, // Martes
+    2: 3, // Miércoles
+    3: 4, // Jueves
+    4: 5, // Viernes
+    5: 6, // Sábado
+    6: 0  // Domingo
+  }
 
+  const targetJsDay = appDayToJsDay[Number(targetDayOfWeek)] ?? Number(targetDayOfWeek)
   let daysUntil = targetJsDay - currentJsDay
 
   // Parsear la hora de inicio si existe (ej. "09:00:00" o "09:00")
@@ -34,7 +41,6 @@ export function calculateNextClassDate(targetDayOfWeek, startTimeStr) {
       daysUntil = 7
     }
   } else if (daysUntil < 0) {
-    // Si el día de la semana ya pasó en la semana actual (ej. hoy es martes(2) y la clase era lunes(1))
     daysUntil += 7
   }
 
@@ -46,24 +52,71 @@ export function calculateNextClassDate(targetDayOfWeek, startTimeStr) {
 }
 
 /**
+ * Obtiene la fecha de una inscripción soportando todas las variantes de payload del backend:
+ * classDate, schedule.nextClassDate, nextClassDate o date.
+ */
+export function getInscriptionDate(item) {
+  if (!item) return null
+  return item.classDate || item.schedule?.nextClassDate || item.nextClassDate || item.date || null
+}
+
+/**
+ * Parsea una fecha/string a un objeto Date válido sin alterar la zona horaria local.
+ */
+export function parseDate(dateInput) {
+  if (!dateInput) return null
+  if (dateInput instanceof Date) {
+    return isNaN(dateInput.getTime()) ? null : dateInput
+  }
+  const d = new Date(dateInput)
+  return isNaN(d.getTime()) ? null : d
+}
+
+/**
+ * Formatea la fecha de la clase en español (Argentina) asegurando la zona horaria correcta sin desfasar el día.
+ */
+export function formatClassDate(dateInput) {
+  const d = parseDate(dateInput)
+  if (!d) return ''
+  return d.toLocaleDateString('es-AR', {
+    day: 'numeric',
+    month: 'long',
+    year: 'numeric',
+    timeZone: 'America/Argentina/Buenos_Aires'
+  })
+}
+
+/**
  * Calcula la diferencia amigable de tiempo hasta la fecha especificada en la zona horaria local.
+ * Si la clase ya pasó (timestamp <= now), devuelve '' para evitar falsos "¡Es hoy!".
  * Ejemplos: "¡Es hoy!", "Mañana", "En X días"
  */
 export function getTimeUntilText(targetDate) {
   if (!targetDate) return ''
 
-  const now = new Date()
-  const today = new Date(now.getFullYear(), now.getMonth(), now.getDate())
-  
-  const classObj = targetDate instanceof Date ? targetDate : new Date(targetDate)
-  if (isNaN(classObj.getTime())) return ''
+  const classObj = parseDate(targetDate)
+  if (!classObj) return ''
 
+  const now = new Date()
+
+  // Si la fecha y hora ya pasaron, no mostrar badge de cuenta regresiva
+  if (classObj.getTime() <= now.getTime()) {
+    return ''
+  }
+
+  // Normalizar ambas fechas a medianoche en tiempo local
+  const today = new Date(now.getFullYear(), now.getMonth(), now.getDate())
   const classDay = new Date(classObj.getFullYear(), classObj.getMonth(), classObj.getDate())
 
   const diffMs = classDay.getTime() - today.getTime()
   const diffDays = Math.round(diffMs / (1000 * 60 * 60 * 24))
 
-  if (diffDays === 0) return '¡Es hoy!'
+  // Comparación por día calendario local
+  const isToday = classDay.getTime() === today.getTime() || 
+                  classObj.toLocaleDateString('es-AR', { timeZone: 'America/Argentina/Buenos_Aires' }) === 
+                  now.toLocaleDateString('es-AR', { timeZone: 'America/Argentina/Buenos_Aires' })
+
+  if (isToday) return '¡Es hoy!'
   if (diffDays === 1) return 'Mañana'
   if (diffDays > 1) return `En ${diffDays} días`
   return ''
