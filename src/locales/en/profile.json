@@ -1,10 +1,12 @@
 {
   "title": "My Profile",
   "subtitle": "Manage your personal information, membership, and booked classes.",
+  "adminSubtitle": "Manage your personal information and access administration tools.",
   "sections": {
     "profileInfo": "Personal Information",
     "currentPlan": "Your Membership",
-    "myClasses": "My Booked Classes"
+    "myClasses": "My Booked Classes",
+    "adminPanel": "Admin Quick Access"
   },
   "info": {
     "name": "Full Name",
@@ -65,5 +67,11 @@
     "planRemoveError": "Error removing plan.",
     "classCancelled": "Reservation cancelled successfully.",
     "classCancelError": "Could not cancel reservation."
+  },
+  "admin": {
+    "description": "As an administrator you don't need a membership or class bookings. Jump directly into gym management:",
+    "manageClasses": "Manage Classes",
+    "managePlans": "Manage Plans",
+    "manageRoles": "Manage Users & Roles"
   }
 }

@@ -513,3 +513,17 @@
     line-height: 1.4;
     margin: 0;
 }
+
+.profile-admin-desc {
+    font-size: 0.9375rem;
+    color: #b0c4d6;
+    line-height: 1.5;
+    margin: 0 0 1.25rem 0;
+}
+
+.profile-admin-actions {
+    display: flex;
+    flex-direction: column;
+    gap: 0.75rem;
+    margin-top: auto;
+}

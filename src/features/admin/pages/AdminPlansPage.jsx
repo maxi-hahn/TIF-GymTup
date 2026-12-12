@@ -55,8 +55,14 @@ const AdminPlansPage = () => {
             await planService.deletePlan(deletingPlan.id)
             toast.success(t('table.deleteSuccess'))
             fetchPlans()
-        } catch {
-            toast.error(t('table.deleteError'))
+        } catch (error) {
+            const status = error.response?.status ?? error.response?.data?.status
+            const backendError = error.response?.data?.error
+            if (status === 409 || backendError === 'Cannot delete a plan assigned to clients') {
+                toast.error(t('table.deleteConflictError'))
+            } else {
+                toast.error(t('table.deleteError'))
+            }
         } finally {
             setDeletingPlan(null)
         }

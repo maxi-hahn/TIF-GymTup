@@ -7,6 +7,7 @@ import LoadingSpinner from '@/shared/components/LoadingSpinner'
 import ProfileInfoCard from '../components/ProfileInfoCard'
 import PlanCard from '../components/PlanCard'
 import MyClassesCard from '../components/MyClassesCard'
+import AdminQuickLinksCard from '../components/AdminQuickLinksCard'
 import '../profile.css'
 
 const ProfilePage = () => {
@@ -29,7 +30,10 @@ const ProfilePage = () => {
           setPlanInfo(planData.value)
         }
         if (inscriptionsData.status === 'fulfilled') {
-          setInscriptions(Array.isArray(inscriptionsData.value) ? inscriptionsData.value : [])
+          const activeInscriptions = Array.isArray(inscriptionsData.value)
+            ? inscriptionsData.value.filter((i) => i.isActive !== false)
+            : []
+          setInscriptions(activeInscriptions)
         }
       }
     } catch (err) {
@@ -51,27 +55,37 @@ const ProfilePage = () => {
     )
   }
 
+  const isClient = user?.rol === 'Client'
+  const isAdmin = user?.rol === 'Admin' || user?.rol === 'SysAdmin'
+
   return (
     <main className="profile-page">
       <div className="profile-container">
         <header className="profile-header">
           <h1 className="profile-header-title">{t('title')}</h1>
-          <p className="profile-header-subtitle">{t('subtitle')}</p>
+          <p className="profile-header-subtitle">
+            {isAdmin ? t('adminSubtitle') : t('subtitle')}
+          </p>
         </header>
 
         <div className="profile-grid-top">
           <ProfileInfoCard user={user} updateUser={updateUser} />
-          <PlanCard
-            planInfo={planInfo}
-            userId={user?.id}
-            onPlanUpdated={loadProfileData}
-          />
+          {isClient && (
+            <PlanCard
+              planInfo={planInfo}
+              userId={user?.id}
+              onPlanUpdated={loadProfileData}
+            />
+          )}
+          {isAdmin && <AdminQuickLinksCard role={user?.rol} />}
         </div>
 
-        <MyClassesCard
-          inscriptions={inscriptions}
-          onClassesUpdated={loadProfileData}
-        />
+        {isClient && (
+          <MyClassesCard
+            inscriptions={inscriptions}
+            onClassesUpdated={loadProfileData}
+          />
+        )}
       </div>
     </main>
   )

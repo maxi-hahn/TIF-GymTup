@@ -17,7 +17,8 @@
     "delete": "Eliminar",
     "deleteConfirm": "¿Seguro que querés eliminar el plan \"{{name}}\"? Esta acción no se puede deshacer.",
     "deleteSuccess": "Plan eliminado correctamente.",
-    "deleteError": "No se pudo eliminar el plan."
+    "deleteError": "No se pudo eliminar el plan.",
+    "deleteConflictError": "No se puede eliminar el plan porque hay clientes asociados a él."
   },
   "form": {
     "editTitle": "Editar plan",

@@ -1,13 +1,18 @@
 import { useEffect } from 'react';
-import { useNavigate, useSearchParams } from 'react-router-dom';
+import { useLocation, useNavigate, useSearchParams } from 'react-router-dom';
+import { useAuth } from '@/shared/contexts/AuthContext';
+import userService from '@/shared/services/userService';
 import './PaymentSuccessPage.css';
 
 const PaymentSuccessPage = () => {
   const navigate = useNavigate()
+  const location = useLocation()
   const { updateUser } = useAuth()
   const [searchParams] = useSearchParams()
   
-  const status = searchParams.get('status') || 'success'
+  const status = searchParams.get('status') || searchParams.get('collection_status') || 'success'
+  const isFailureRoute = location.pathname.includes('/failure')
+  const isSuccess = !isFailureRoute && (status === 'approved' || status === 'success')
 
   useEffect(() => {
     const refreshUserPlan = async () => {
@@ -27,10 +32,10 @@ const PaymentSuccessPage = () => {
       }
     }
     
-    if (status === 'approved' || status === 'success') {
+    if (isSuccess) {
       refreshUserPlan()
     }
-  }, [status, updateUser])
+  }, [isSuccess, updateUser])
 
   return (
     <div className="payment-result-container">

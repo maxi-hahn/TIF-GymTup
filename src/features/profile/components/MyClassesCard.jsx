@@ -22,6 +22,8 @@ const MyClassesCard = ({ inscriptions = [], onClassesUpdated }) => {
       const scheduleId = selectedClass.scheduleId || selectedClass.id
       await inscriptionService.cancel(scheduleId)
       toast.success(t('toasts.classCancelled'))
+      window.dispatchEvent(new Event('planUpdated'))
+      window.dispatchEvent(new Event('notificationsUpdated'))
       setSelectedClass(null)
       if (onClassesUpdated) onClassesUpdated()
     } catch (err) {

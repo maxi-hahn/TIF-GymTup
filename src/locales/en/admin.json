@@ -17,7 +17,8 @@
     "delete": "Delete",
     "deleteConfirm": "Are you sure you want to delete the plan \"{{name}}\"? This action cannot be undone.",
     "deleteSuccess": "Plan deleted successfully.",
-    "deleteError": "Couldn't delete the plan."
+    "deleteError": "Couldn't delete the plan.",
+    "deleteConflictError": "Cannot delete this plan because there are clients assigned to it."
   },
   "form": {
     "editTitle": "Edit plan",

@@ -1,10 +1,12 @@
 {
   "title": "Mi Perfil",
   "subtitle": "Gestioná tu información personal, membresía y clases reservadas.",
+  "adminSubtitle": "Gestioná tu información personal y accedé a las herramientas de administración.",
   "sections": {
     "profileInfo": "Información Personal",
     "currentPlan": "Tu Membresía",
-    "myClasses": "Mis Clases Reservadas"
+    "myClasses": "Mis Clases Reservadas",
+    "adminPanel": "Accesos de Administración"
   },
   "info": {
     "name": "Nombre completo",
@@ -65,5 +67,11 @@
     "planRemoveError": "Error al eliminar el plan.",
     "classCancelled": "Reserva cancelada con éxito.",
     "classCancelError": "No se pudo cancelar la reserva."
+  },
+  "admin": {
+    "description": "Como administrador no necesitás membresía ni inscripciones. Desde acá podés ir directo a gestionar el gimnasio:",
+    "manageClasses": "Gestión de Clases",
+    "managePlans": "Gestión de Planes",
+    "manageRoles": "Gestión de Usuarios y Roles"
   }
 }

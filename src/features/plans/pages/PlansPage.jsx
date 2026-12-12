@@ -17,7 +17,7 @@ const faqs = [
 
 const PlansPage = () => {
   const { t } = useTranslation('plans')
-  const { user, isAuthenticated } = useAuth()
+  const { user, isAuthenticated, updateUser } = useAuth()  // ← agregado updateUser
   const [plans, setPlans] = useState([])
   const [myPlan, setMyPlan] = useState(null)
   const [loading, setLoading] = useState(true)
@@ -43,6 +43,12 @@ const PlansPage = () => {
         try {
           const myPlanData = await userService.getMyPlanStatus()
           setMyPlan(myPlanData)
+
+          // ← NUEVO: sincronizar el AuthContext con el estado real del plan
+          updateUser({
+            hasPlan: !!myPlanData?.planId,
+            planName: myPlanData?.planName ?? null,
+          })
         } catch {
           setMyPlan(null)
         }
