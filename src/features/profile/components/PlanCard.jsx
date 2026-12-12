@@ -12,7 +12,10 @@ const PlanCard = ({ planInfo, userId, onPlanUpdated }) => {
   const [showRemoveModal, setShowRemoveModal] = useState(false)
   const [removing, setRemoving] = useState(false)
 
-  const hasPlan = Boolean(planInfo?.planId || planInfo?.planName)
+  // 1. Verificamos si el backend dice que está activo
+  const isPlanActive = planInfo?.isActive === true;
+  // 2. Solo consideramos que tiene plan si está activo
+  const hasPlan = Boolean((planInfo?.planId || planInfo?.planName) && isPlanActive)
 
   const handleRemovePlan = async () => {
     setRemoving(true)
@@ -60,8 +63,8 @@ const PlanCard = ({ planInfo, userId, onPlanUpdated }) => {
             <span className="profile-section-icon">💳</span>
             {t('sections.currentPlan')}
           </h2>
-          <span className="profile-badge profile-badge-active">
-            ● {t('plan.activeStatus')}
+          <span className={`profile-badge ${isPlanActive ? 'profile-badge-active' : 'profile-badge-expired'}`}>
+            ● {isPlanActive ? t('plan.activeStatus') : t('plan.expiredStatus')}
           </span>
         </div>
 

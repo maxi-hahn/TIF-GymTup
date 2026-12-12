@@ -1,41 +1,32 @@
-import { useEffect } from 'react';
-import { useLocation, useNavigate, useSearchParams } from 'react-router-dom';
-import { useAuth } from '@/shared/contexts/AuthContext';
-import userService from '@/shared/services/userService';
-import './PaymentSuccessPage.css';
+import { useEffect } from 'react'
+import { useLocation, useNavigate, useSearchParams } from 'react-router-dom'
+import { useAuth } from '@/shared/contexts/AuthContext'
+import './PaymentSuccessPage.css'
 
 const PaymentSuccessPage = () => {
   const navigate = useNavigate()
   const location = useLocation()
-  const { updateUser } = useAuth()
+  const { refreshUser } = useAuth()
   const [searchParams] = useSearchParams()
-  
+
   const status = searchParams.get('status') || searchParams.get('collection_status') || 'success'
   const isFailureRoute = location.pathname.includes('/failure')
   const isSuccess = !isFailureRoute && (status === 'approved' || status === 'success')
 
   useEffect(() => {
-    const refreshUserPlan = async () => {
+    const handlePaymentSuccess = async () => {
       try {
-        const planStatus = await userService.getMyPlanStatus()
-        
-        // Actualizar el usuario en AuthContext
-        updateUser({
-          hasPlan: true,
-          planName: planStatus.planName,
-        })
-        
-        // Disparar evento para que Navbar actualice
+        await refreshUser()
         window.dispatchEvent(new Event('planUpdated'))
       } catch (error) {
         console.error('Error actualizando plan:', error)
       }
     }
-    
+
     if (isSuccess) {
-      refreshUserPlan()
+      handlePaymentSuccess()
     }
-  }, [isSuccess, updateUser])
+  }, [isSuccess, refreshUser])
 
   return (
     <div className="payment-result-container">
@@ -61,7 +52,7 @@ const PaymentSuccessPage = () => {
             </p>
           </>
         )}
-        
+
         <div className="payment-buttons">
           <button
             onClick={() => navigate('/plans')}
@@ -78,7 +69,7 @@ const PaymentSuccessPage = () => {
         </div>
       </div>
     </div>
-  );
-};
+  )
+}
 
-export default PaymentSuccessPage;
+export default PaymentSuccessPage

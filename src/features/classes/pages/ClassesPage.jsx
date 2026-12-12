@@ -1,7 +1,6 @@
 import classService from '@/shared/services/classService'
 import inscriptionService from '@/shared/services/inscriptionService'
 import scheduleService from '@/shared/services/scheduleService'
-import userService from '@/shared/services/userService'  // ← agregado
 import { useEffect, useState, useCallback } from 'react'
 import { useTranslation } from 'react-i18next'
 import { useNavigate } from 'react-router-dom'
@@ -19,92 +18,102 @@ const ClassesPage = () => {
     const [loadingSchedule, setLoadingSchedule] = useState(null)
     const [scheduleToCancel, setScheduleToCancel] = useState(null)
 
-    const { t } = useTranslation('classes')
-    const { user, updateUser } = useAuth()  // ← agregado updateUser
+  const { t } = useTranslation('classes')
+  const { user, refreshUser } = useAuth()
 
-    const isAdmin = user?.rol === 'Admin' || user?.rol === 'SysAdmin'
-    const isClient = user?.rol === 'Client'
+  const isAdmin = user?.rol === 'Admin' || user?.rol === 'SysAdmin'
+  const isClient = user?.rol === 'Client'
 
-    // ← NUEVO: al montar la página, refrescar el estado real del plan desde la API
-    useEffect(() => {
-        if (!isClient) return
-
-        userService.getMyPlanStatus()
-            .then((planStatus) => {
-                updateUser({
-                    hasPlan: !!planStatus?.planId,
-                    planName: planStatus?.planName ?? null,
-                })
-            })
-            .catch(() => {
-                // Si falla la consulta, no rompemos nada — dejamos el estado como está
-            })
-    }, [isClient])
-
-    const loadData = useCallback(async () => {
-        try {
-            const classesData = await classService.getClasses()
-            setClasses(classesData)
-        } catch (error) {
-            console.error(error)
-            toast.error(t('loadingError'))
-        } finally {
-            setIsLoading(false)
-        }
-    }, [])
-
-    useEffect(() => {
-        loadData()
-    }, [loadData])
-
-    const openCancelModal = (scheduleId) => {
-        setScheduleToCancel(scheduleId)
+  const loadData = useCallback(async () => {
+    try {
+      const classesData = await classService.getClasses()
+      setClasses(classesData)
+    } catch (error) {
+      console.error(error)
+      toast.error(t('loadingError'))
+    } finally {
+      setIsLoading(false)
     }
+  }, [])
 
-    const closeCancelModal = () => {
-        setScheduleToCancel(null)
+  useEffect(() => {
+    // refreshUser solo una vez al montar, para sincronizar datos del navbar
+    refreshUser()
+    loadData()
+  }, [loadData]) // eslint-disable-line react-hooks/exhaustive-deps
+
+  const openCancelModal = (scheduleId) => {
+    setScheduleToCancel(scheduleId)
+  }
+
+  const closeCancelModal = () => {
+    setScheduleToCancel(null)
+  }
+
+  const confirmCancel = async () => {
+    await handleCancel(scheduleToCancel)
+    closeCancelModal()
+  }
+
+  const handleEnroll = async (scheduleId) => {
+    try {
+      setLoadingSchedule(scheduleId)
+      await inscriptionService.enroll(scheduleId)
+      toast.success(t('enrollmentSuccess'))
+
+      window.dispatchEvent(new Event('planUpdated'))
+      window.dispatchEvent(new Event('notificationsUpdated'))
+
+      // SOLUCIÓN: Actualizamos el estado local de la clase inmediatamente
+      setClasses(prevClasses =>
+        prevClasses.map(cls => ({
+          ...cls,
+          schedules: cls.schedules.map(sch =>
+            sch.id === scheduleId ? { ...sch, isEnrolled: true } : sch
+          )
+        }))
+      )
+
+      await loadData() // Después confirmamos con el backend
+    } catch (error) {
+      if (error.response?.data?.code === 'PLAN_INACTIVE' || error.response?.data?.code === 'PLAN_REQUIRED') {
+        await refreshUser() // Actualiza el navbar al instante
+      }
+      handleBackendError(error, navigate, t)
+    } finally {
+      setLoadingSchedule(null)
     }
+  }
 
-    const confirmCancel = async () => {
-        await handleCancel(scheduleToCancel)
-        closeCancelModal()
+  const handleCancel = async (scheduleId) => {
+    try {
+      setLoadingSchedule(scheduleId)
+      await inscriptionService.cancel(scheduleId)
+      toast.success(t('cancelSuccess'))
+
+      window.dispatchEvent(new Event('planUpdated'))
+      window.dispatchEvent(new Event('notificationsUpdated'))
+
+      // SOLUCIÓN: Actualizamos el estado local inmediatamente
+      setClasses(prevClasses =>
+        prevClasses.map(cls => ({
+          ...cls,
+          schedules: cls.schedules.map(sch =>
+            sch.id === scheduleId ? { ...sch, isEnrolled: false } : sch
+          )
+        }))
+      )
+
+      await loadData()
+    } catch (error) {
+      if (error.response?.data?.code === 'PLAN_INACTIVE' || error.response?.data?.code === 'PLAN_REQUIRED') {
+        await refreshUser() // Actualiza el navbar al instante
+      }
+      handleBackendError(error, navigate, t)
+    } finally {
+      setLoadingSchedule(null)
     }
-
-    const handleEnroll = async (scheduleId) => {
-        try {
-            setLoadingSchedule(scheduleId)
-            await inscriptionService.enroll(scheduleId)
-            toast.success(t('enrollmentSuccess'))
-
-            // Disparar evento para actualizar navbar
-            window.dispatchEvent(new Event('planUpdated'))
-            window.dispatchEvent(new Event('notificationsUpdated'))
-
-            await loadData()
-        } catch (error) {
-            handleBackendError(error, navigate, t)
-        } finally {
-            setLoadingSchedule(null)
-        }
-    }
-
-    const handleCancel = async (scheduleId) => {
-        try {
-            setLoadingSchedule(scheduleId)
-            await inscriptionService.cancel(scheduleId)
-            toast.success(t('cancelSuccess'))
-
-            // Disparar evento para actualizar navbar
-            window.dispatchEvent(new Event('planUpdated'))
-            window.dispatchEvent(new Event('notificationsUpdated'))
-
-            await loadData()
-        } catch (error) {
-            handleBackendError(error, navigate, t)
-        } finally {
-            setLoadingSchedule(null)
-        }
-    }
+  }
 
     const handleDisable = async (gymClass) => {
         try {

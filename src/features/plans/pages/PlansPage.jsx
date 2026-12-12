@@ -17,7 +17,7 @@ const faqs = [
 
 const PlansPage = () => {
   const { t } = useTranslation('plans')
-  const { user, isAuthenticated, updateUser } = useAuth()  // ← agregado updateUser
+  const { user, isAuthenticated, refreshUser } = useAuth()
   const [plans, setPlans] = useState([])
   const [myPlan, setMyPlan] = useState(null)
   const [loading, setLoading] = useState(true)
@@ -43,12 +43,6 @@ const PlansPage = () => {
         try {
           const myPlanData = await userService.getMyPlanStatus()
           setMyPlan(myPlanData)
-
-          // ← NUEVO: sincronizar el AuthContext con el estado real del plan
-          updateUser({
-            hasPlan: !!myPlanData?.planId,
-            planName: myPlanData?.planName ?? null,
-          })
         } catch {
           setMyPlan(null)
         }
@@ -58,7 +52,10 @@ const PlansPage = () => {
     }
 
     fetchData()
-  }, [t, isAuthenticated, isClient])
+    if (isAuthenticated && user?.rol === 'Client') {
+      refreshUser()
+    }
+  }, [t, isAuthenticated, user?.rol, refreshUser])
 
   if (loading) return <LoadingSpinner />
   if (loadError) return <EmptyState message={t('loadingError')} />
@@ -91,11 +88,11 @@ const PlansPage = () => {
             <div className="plans-grid">
               {plans.map((plan) => (
                 <PlanCard
-                    key={plan.id}
-                    plan={plan}
-                    isMyActivePlan={myPlan?.isActive && myPlan?.planId === plan.id}
-                    hasActivePlan={myPlan?.isActive ?? false}
-                    currentPlanValue={myPlan?.planValue || 0}
+                  key={plan.id}
+                  plan={plan}
+                  isMyActivePlan={myPlan?.isActive && myPlan?.planId === plan.id}
+                  hasActivePlan={myPlan?.isActive ?? false}
+                  currentPlanValue={myPlan?.planValue || 0}
                 />
               ))}
             </div>
