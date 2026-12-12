@@ -50,6 +50,25 @@ export function AuthProvider({ children }) {
         setLoading(false)
     }, [refreshUser])
 
+    // Sincronizar cambios de sesión/verificación entre pestañas abiertas
+    useEffect(() => {
+        const handleStorageChange = (event) => {
+            if (event.key === 'user') {
+                setUser(event.newValue ? JSON.parse(event.newValue) : null)
+            } else if (event.key === 'emailVerifiedSync') {
+                setUser((prev) => {
+                    if (!prev) return prev
+                    const updated = { ...prev, emailVerified: true }
+                    localStorage.setItem('user', JSON.stringify(updated))
+                    return updated
+                })
+            }
+        }
+
+        window.addEventListener('storage', handleStorageChange)
+        return () => window.removeEventListener('storage', handleStorageChange)
+    }, [])
+
     const login = async (email, password) => {
         const {
             token,

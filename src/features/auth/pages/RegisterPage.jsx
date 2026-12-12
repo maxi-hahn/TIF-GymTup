@@ -31,8 +31,8 @@ const RegisterPage = () => {
   const onSubmit = async (formData) => {
     try {
       await registerUser(formData)
-      toast.success(t('registerSuccess'))
-      navigate('/login')
+      toast.success(t('registerSuccess'), { duration: 8000 })
+      navigate('/login', { state: { justRegistered: true } })
     } catch {
       toast.error(t('registerError'))
     }

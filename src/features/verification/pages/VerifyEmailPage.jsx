@@ -35,6 +35,7 @@ const VerifyEmailPage = () => {
       try {
         await authService.verifyEmail(token)
         updateUserRef.current({ emailVerified: true })
+        localStorage.setItem('emailVerifiedSync', Date.now().toString())
         await new Promise((resolve) => setTimeout(resolve, 500))
         navigate('/email-verified', { replace: true })
       } catch (err) {

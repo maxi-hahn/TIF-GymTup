@@ -17,19 +17,41 @@ const EmailVerifiedPage = () => {
 
         <div className="verification-actions">
           {isAuthenticated ? (
-            <button
-              className="verification-button verification-button-primary"
-              onClick={() => navigate('/classes')}
-            >
-              {t('goToClasses')}
-            </button>
+            <>
+              <button
+                className="verification-button verification-button-primary"
+                onClick={() => navigate('/')}
+              >
+                {t('backHome')}
+              </button>
+              <button
+                className="verification-button verification-button-secondary"
+                onClick={() => navigate('/plans')}
+              >
+                {t('goToPlans')}
+              </button>
+              <button
+                className="verification-button verification-button-secondary"
+                onClick={() => navigate('/classes')}
+              >
+                {t('goToClasses')}
+              </button>
+            </>
           ) : (
-            <button
-              className="verification-button verification-button-primary"
-              onClick={() => navigate('/login')}
-            >
-              {t('goToLogin')}
-            </button>
+            <>
+              <button
+                className="verification-button verification-button-primary"
+                onClick={() => navigate('/login')}
+              >
+                {t('goToLogin')}
+              </button>
+              <button
+                className="verification-button verification-button-secondary"
+                onClick={() => navigate('/')}
+              >
+                {t('backHome')}
+              </button>
+            </>
           )}
         </div>
       </div>
