@@ -20,7 +20,11 @@ export function HeroSection() {
       <div className="hero-content">
         <span className="hero-badge">
           <span className="hero-badge-dot" />
-          {user ? t('badgeWelcomeUser', { name: user.name }) : t('badgeWelcome')}
+          {user
+            ? user.isFirstLogin
+              ? t('badgeWelcomeFirstUser', { name: user.name })
+              : t('badgeWelcomeUser', { name: user.name })
+            : t('badgeWelcome')}
         </span>
 
         <h1 className="hero-title">

@@ -32,7 +32,7 @@ const RegisterPage = () => {
     try {
       await registerUser(formData)
       toast.success(t('registerSuccess'))
-      navigate('/')
+      navigate('/login')
     } catch {
       toast.error(t('registerError'))
     }

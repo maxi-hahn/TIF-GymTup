@@ -10,7 +10,7 @@
   "goToClasses": "Go to classes",
   "backHome": "Back to home",
   "notVerified": "Your email is not verified",
-  "notVerifiedMessage": "Check your inbox or resend verification email.",
+  "notVerifiedMessage": "We've sent you a verification email. If you didn't receive it, click the button to resend it.",
   "emailSent": "Verification email sent!",
   "buyPlanNeedVerify": "You need to verify your email to buy a plan.",
   "openGmail": "Open Gmail",

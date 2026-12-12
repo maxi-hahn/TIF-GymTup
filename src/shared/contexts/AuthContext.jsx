@@ -62,6 +62,13 @@ export function AuthProvider({ children }) {
             hasPlan,
         } = await authService.login(email, password)
 
+        const pendingEmail = localStorage.getItem('pendingFirstLoginEmail')
+        const normalizedEmail = (userEmail || email || '').trim().toLowerCase()
+        const isFirstLogin = Boolean(pendingEmail && pendingEmail === normalizedEmail)
+        if (isFirstLogin) {
+            localStorage.removeItem('pendingFirstLoginEmail')
+        }
+
         const userData = {
             id,
             name,
@@ -69,7 +76,8 @@ export function AuthProvider({ children }) {
             rol,
             planName,
             hasPlan,
-            emailVerified
+            emailVerified,
+            isFirstLogin,
         }
 
         localStorage.setItem('token', token)
@@ -81,25 +89,10 @@ export function AuthProvider({ children }) {
 
     const register = async (formData) => {
         const data = await authService.register(formData)
-
-        const token = data?.token
-        const userData = {
-            id: data?.id || data?.user?.id,
-            name: data?.name || data?.user?.name || formData.name,
-            email: data?.email || data?.user?.email || formData.email,
-            rol: data?.rol || data?.user?.rol || 'Client',
-            planName: data?.planName || data?.user?.planName || null,
-            hasPlan: data?.hasPlan || data?.user?.hasPlan || false,
-            emailVerified: data?.emailVerified ?? data?.user?.emailVerified ?? false,
+        if (formData?.email) {
+            localStorage.setItem('pendingFirstLoginEmail', formData.email.trim().toLowerCase())
         }
-
-        if (token) {
-            localStorage.setItem('token', token)
-        }
-        localStorage.setItem('user', JSON.stringify(userData))
-        setUser(userData)
-
-        return userData
+        return data
     }
 
     const logout = () => {

@@ -1,5 +1,6 @@
 {
   "badgeWelcome": "Welcome to GymTup",
+  "badgeWelcomeFirstUser": "Welcome to GymTup, {{name}}!",
   "badgeWelcomeUser": "Welcome back, {{name}}",
   "heroTitlePrefix": "What are we signing up for",
   "heroTitleHighlight": "today?",

@@ -10,7 +10,7 @@
   "goToClasses": "Ir a clases",
   "backHome": "Volver al inicio",
   "notVerified": "Tu email no está verificado",
-  "notVerifiedMessage": "Revisa tu bandeja de entrada o reenvía el correo de verificación.",
+  "notVerifiedMessage": "Te enviamos un mail de verificación. Si no lo recibiste, podés presionar el botón para que te lo reenviemos.",
   "emailSent": "¡Correo de verificación enviado!",
   "buyPlanNeedVerify": "Necesitás verificar tu email para comprar un plan.",
   "openGmail": "Abrir Gmail",
