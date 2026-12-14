@@ -2,9 +2,11 @@ import { useState, useEffect } from 'react'
 import { useTranslation } from 'react-i18next'
 import userService from '@/shared/services/userService'
 import LoadingSpinner from '@/shared/components/LoadingSpinner'
+import { translatePlanName } from '@/shared/utils/planTranslations'
 
-const UserDetailsModal = ({ user, onClose, onRemovePlan, onRemoveInscription }) => {
+const UserDetailsModal = ({ user, onClose, onRemoveInscription }) => {
   const { t } = useTranslation('managmentUser')
+  const { t: tPlans } = useTranslation('plans')
   const [userDetails, setUserDetails] = useState(null)
   const [loadingDetails, setLoadingDetails] = useState(true)
 
@@ -130,14 +132,6 @@ const UserDetailsModal = ({ user, onClose, onRemovePlan, onRemoveInscription }) 
           <div className="um-details-section">
             <div className="um-section-header">
               <h4 className="um-section-title">{t('planSection')}</h4>
-              {userDetails?.plan?.planId && (
-                <button
-                  onClick={onRemovePlan}
-                  className="um-remove-button"
-                >
-                  {t('removePlan')}
-                </button>
-              )}
             </div>
             {loadingDetails ? (
               <div className="um-loading-container">
@@ -151,7 +145,7 @@ const UserDetailsModal = ({ user, onClose, onRemovePlan, onRemoveInscription }) 
               <div className="um-plan-card">
                 <div className="um-plan-info">
                   <div>
-                    <p className="um-plan-name">{userDetails.plan.planName}</p>
+                    <p className="um-plan-name">{translatePlanName(userDetails.plan.planName, tPlans)}</p>
                     <p className="um-plan-description">
                       {t('planValue')}: ${userDetails.plan.planValue}
                       {userDetails.plan.planIsUnlimited 
@@ -178,7 +172,7 @@ const UserDetailsModal = ({ user, onClose, onRemovePlan, onRemoveInscription }) 
             )}
           </div>
 
-          {/* Clases inscritas */}
+          {/* Historial de clases */}
           <div className="um-details-section">
             <h4 className="um-section-title">{t('classesSection')}</h4>
             {loadingDetails ? (
@@ -191,25 +185,57 @@ const UserDetailsModal = ({ user, onClose, onRemovePlan, onRemoveInscription }) 
               </div>
             ) : userDetails?.inscriptions?.length > 0 ? (
               <div className="um-classes-list">
-                {userDetails.inscriptions.map((inscription) => (
-                  <div key={inscription.inscriptionId} className="um-class-card">
-                    <div className="um-class-info">
-                      <div>
-                        <p className="um-class-name">{inscription.className}</p>
-                        <p className="um-class-schedule">
-                          {inscription.schedule?.dayOfWeek || t('dayOfWeek')} •{' '}
-                          {inscription.schedule?.startTime || ''} - {inscription.schedule?.endTime || ''}
-                        </p>
-                      </div>
-                      <button
-                        onClick={() => onRemoveInscription(inscription.scheduleId)}
-                        className="um-remove-button um-remove-button-small"
+                {[...userDetails.inscriptions]
+                  .sort((a, b) => {
+                    const now = Date.now()
+                    const dateA = a.classDate ? new Date(a.classDate).getTime() : 0
+                    const dateB = b.classDate ? new Date(b.classDate).getTime() : 0
+                    const upcomingA = a.isActive !== false && (!a.classDate || dateA >= now)
+                    const upcomingB = b.isActive !== false && (!b.classDate || dateB >= now)
+                    if (upcomingA !== upcomingB) return upcomingA ? -1 : 1
+                    return upcomingA ? dateA - dateB : dateB - dateA
+                  })
+                  .map((inscription) => {
+                    const classDate = inscription.classDate ? new Date(inscription.classDate) : null
+                    const isPastDate = Boolean(classDate && classDate.getTime() < Date.now())
+                    const isUpcoming = inscription.isActive !== false && !isPastDate
+                    const statusLabel = isUpcoming
+                      ? t('classUpcoming')
+                      : isPastDate
+                        ? t('classFinished')
+                        : t('classCancelled')
+
+                    return (
+                      <div
+                        key={inscription.inscriptionId}
+                        className={`um-class-card ${!isUpcoming ? 'um-class-card-past' : ''}`}
                       >
-                        {t('unsubscribe')}
-                      </button>
-                    </div>
-                  </div>
-                ))}
+                        <div className="um-class-info">
+                          <div>
+                            <div style={{ display: 'flex', alignItems: 'center', gap: '8px', flexWrap: 'wrap' }}>
+                              <p className="um-class-name" style={{ margin: 0 }}>{inscription.className}</p>
+                              <span className={`um-class-badge ${isUpcoming ? 'um-class-badge-active' : 'um-class-badge-past'}`}>
+                                {statusLabel}
+                              </span>
+                            </div>
+                            <p className="um-class-schedule">
+                              {inscription.schedule?.dayOfWeek || t('dayOfWeek')} •{' '}
+                              {inscription.schedule?.startTime || ''} - {inscription.schedule?.endTime || ''}
+                              {classDate ? ` • ${classDate.toLocaleDateString()}` : ''}
+                            </p>
+                          </div>
+                          {isUpcoming && (
+                            <button
+                              onClick={() => onRemoveInscription(inscription.scheduleId)}
+                              className="um-remove-button um-remove-button-small"
+                            >
+                              {t('unsubscribe')}
+                            </button>
+                          )}
+                        </div>
+                      </div>
+                    )
+                  })}
               </div>
             ) : (
               <div className="um-empty-card">

@@ -687,6 +687,35 @@
         background: rgba(36, 209, 167, 0.05);
     }
 
+.um-class-card-past {
+    opacity: 0.55;
+    background: rgba(15, 26, 36, 0.45);
+    border-color: rgba(255, 255, 255, 0.05);
+}
+
+    .um-class-card-past:hover {
+        background: rgba(15, 26, 36, 0.55);
+    }
+
+.um-class-badge {
+    font-size: 0.7rem;
+    font-weight: 600;
+    padding: 0.15rem 0.55rem;
+    border-radius: 9999px;
+}
+
+.um-class-badge-active {
+    background: rgba(36, 209, 167, 0.15);
+    color: #6ff3c4;
+    border: 1px solid rgba(36, 209, 167, 0.3);
+}
+
+.um-class-badge-past {
+    background: rgba(107, 114, 128, 0.2);
+    color: #9ca3af;
+    border: 1px solid rgba(107, 114, 128, 0.35);
+}
+
 .um-class-info {
     display: flex;
     justify-content: space-between;
