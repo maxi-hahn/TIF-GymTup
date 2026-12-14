@@ -14,9 +14,15 @@ const LoginPage = () => {
     const { login } = useAuth()
     const navigate = useNavigate()
     const location = useLocation()
-    const [showRegisteredBanner, setShowRegisteredBanner] = useState(
+    const [showRegisteredModal, setShowRegisteredModal] = useState(
         Boolean(location.state?.justRegistered)
     )
+    const [loginError, setLoginError] = useState('')
+
+    const handleAcceptModal = () => {
+        setShowRegisteredModal(false)
+        navigate('/login', { replace: true, state: null })
+    }
 
     const loginSchema = z.object({
         email: z.string().min(1, t('emailRequired')).email(t('emailInvalid')),
@@ -32,15 +38,17 @@ const LoginPage = () => {
     })
 
     const onSubmit = async (formData) => {
+        if (showRegisteredModal) return
+        setLoginError('')
         try {
             await login(formData.email, formData.password)
             navigate('/')
         } catch (error) {
-            if (error.response?.status === 401) {
-                toast.error(t('invalidCredentials'))
-            } else {
-                toast.error(t('genericError'))
-            }
+            const msg = error.response?.status === 401
+                ? t('invalidCredentials')
+                : t('genericError')
+            setLoginError(msg)
+            toast.error(msg, { duration: 5000 })
         }
     }
 
@@ -50,40 +58,75 @@ const LoginPage = () => {
                 <h1 className="auth-title">{t('loginTitle')}</h1>
                 <p className="auth-subtitle">{t('loginSubtitle')}</p>
 
-                {showRegisteredBanner && (
+                {showRegisteredModal && (
                     <div
+                        role="dialog"
+                        aria-modal="true"
                         style={{
-                            backgroundColor: 'rgba(36, 209, 167, 0.12)',
-                            border: '1px solid rgba(36, 209, 167, 0.35)',
-                            borderRadius: '10px',
-                            padding: '12px 14px',
-                            marginBottom: '18px',
-                            color: '#6ff3c4',
-                            fontSize: '0.9rem',
-                            lineHeight: 1.45,
+                            position: 'fixed',
+                            inset: 0,
+                            backgroundColor: 'rgba(8, 15, 22, 0.78)',
+                            backdropFilter: 'blur(4px)',
                             display: 'flex',
-                            flexDirection: 'column',
-                            gap: '10px',
+                            alignItems: 'center',
+                            justifyContent: 'center',
+                            padding: '20px',
+                            zIndex: 1000,
                         }}
                     >
-                        <span>✓ {t('registerSuccess')}</span>
-                        <button
-                            type="button"
-                            onClick={() => setShowRegisteredBanner(false)}
+                        <div
                             style={{
-                                alignSelf: 'flex-end',
-                                background: '#24d1a7',
-                                color: '#0f1a24',
-                                border: 'none',
-                                borderRadius: '6px',
-                                padding: '5px 12px',
-                                fontWeight: 600,
-                                fontSize: '0.8rem',
-                                cursor: 'pointer',
+                                width: '100%',
+                                maxWidth: '400px',
+                                backgroundColor: '#13212d',
+                                border: '1px solid rgba(36, 209, 167, 0.35)',
+                                borderRadius: '16px',
+                                padding: '28px 24px',
+                                textAlign: 'center',
+                                boxShadow: '0 16px 40px rgba(0, 0, 0, 0.5)',
                             }}
                         >
-                            {t('acceptButton')}
-                        </button>
+                            <div
+                                style={{
+                                    width: '56px',
+                                    height: '56px',
+                                    borderRadius: '50%',
+                                    backgroundColor: 'rgba(36, 209, 167, 0.15)',
+                                    border: '1px solid rgba(36, 209, 167, 0.35)',
+                                    color: '#6ff3c4',
+                                    fontSize: '26px',
+                                    display: 'flex',
+                                    alignItems: 'center',
+                                    justifyContent: 'center',
+                                    margin: '0 auto 16px',
+                                }}
+                            >
+                                ✓
+                            </div>
+                            <h2 style={{ margin: '0 0 10px', color: '#ffffff', fontSize: '1.25rem' }}>
+                                {t('registerModalTitle')}
+                            </h2>
+                            <p style={{ margin: '0 0 22px', color: '#b0c4d6', fontSize: '0.95rem', lineHeight: 1.5 }}>
+                                {t('registerModalMessage')}
+                            </p>
+                            <button
+                                type="button"
+                                onClick={handleAcceptModal}
+                                style={{
+                                    width: '100%',
+                                    padding: '11px 20px',
+                                    borderRadius: '8px',
+                                    border: 'none',
+                                    backgroundColor: '#24d1a7',
+                                    color: '#0f1a24',
+                                    fontWeight: 700,
+                                    fontSize: '0.95rem',
+                                    cursor: 'pointer',
+                                }}
+                            >
+                                {t('acceptButton')}
+                            </button>
+                        </div>
                     </div>
                 )}
 
@@ -100,6 +143,23 @@ const LoginPage = () => {
                         {errors.password && <span className="auth-field-error">{errors.password.message}</span>}
                         <Link to="/forgot-password" className="auth-forgot-link">{t('forgotPasswordLink')}</Link>
                     </div>
+
+                    {loginError && (
+                        <div
+                            role="alert"
+                            style={{
+                                backgroundColor: 'rgba(239, 68, 68, 0.12)',
+                                border: '1px solid rgba(239, 68, 68, 0.35)',
+                                borderRadius: '8px',
+                                padding: '10px 12px',
+                                color: '#fca5a5',
+                                fontSize: '0.875rem',
+                                textAlign: 'center',
+                            }}
+                        >
+                            ⚠️ {loginError}
+                        </div>
+                    )}
 
                     <SubmitButton className="auth-submit" loading={isSubmitting} loadingText={t('loggingIn')}>
                         {t('loginButton')}

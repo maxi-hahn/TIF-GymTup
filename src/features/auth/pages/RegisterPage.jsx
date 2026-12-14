@@ -31,10 +31,41 @@ const RegisterPage = () => {
   const onSubmit = async (formData) => {
     try {
       await registerUser(formData)
-      toast.success(t('registerSuccess'), { duration: 8000 })
       navigate('/login', { state: { justRegistered: true } })
-    } catch {
-      toast.error(t('registerError'))
+    } catch (error) {
+      if (!error.response) {
+        toast.error(t('networkError'))
+        return
+      }
+
+      const status = error.response.status
+      const data = error.response.data
+      const backendMsg = data?.error || data?.message
+
+      if (status === 409 || backendMsg === 'Email already in use') {
+        toast.error(t('registerEmailInUse'))
+        return
+      }
+
+      if (backendMsg === 'Invalid email format') {
+        toast.error(t('registerInvalidEmail'))
+        return
+      }
+
+      if (backendMsg === 'Password must be at least 8 characters') {
+        toast.error(t('registerPasswordMin'))
+        return
+      }
+
+      if (data?.errors && typeof data.errors === 'object') {
+        const firstFieldErrors = Object.values(data.errors).flat()
+        if (firstFieldErrors.length > 0) {
+          toast.error(String(firstFieldErrors[0]))
+          return
+        }
+      }
+
+      toast.error(backendMsg || t('registerError'))
     }
   }
 

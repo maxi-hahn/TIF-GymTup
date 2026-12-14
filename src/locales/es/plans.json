@@ -30,5 +30,26 @@
     "downgradeNotAllowed": "No disponible - No se permite bajar de plan",
     "errors": {
         "PLAN_HAS_CLIENTS": "No se puede eliminar este plan porque hay clientes suscriptos a él."
+    },
+    "planNames": {
+        "plan base": "Plan Base",
+        "plan bronce": "Plan Bronce",
+        "plan plata": "Plan Plata",
+        "plan oro": "Plan Oro",
+        "plan globo": "Plan Globo"
+    },
+    "benefitNames": {
+        "acceso a sala de musculación": "Acceso a sala de musculación",
+        "uso de vestuarios y lockers": "Uso de vestuarios y lockers",
+        "evaluación física inicial": "Evaluación física inicial",
+        "seguimiento de rutina personalizada": "Seguimiento de rutina personalizada",
+        "evaluación física mensual": "Evaluación física mensual",
+        "2 sesiones de personal trainer": "2 sesiones de Personal Trainer",
+        "acceso a zona cardio y funcional": "Acceso a zona cardio y funcional",
+        "clases ilimitadas": "Clases ilimitadas",
+        "acceso libre a piscina climatizada": "Acceso libre a piscina climatizada",
+        "estacionamiento privado incluido": "Estacionamiento privado incluido",
+        "personal trainer dedicado": "Personal Trainer dedicado",
+        "acceso a spa y sauna": "Acceso a spa y sauna"
     }
 }

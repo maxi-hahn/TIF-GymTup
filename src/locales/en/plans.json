@@ -30,5 +30,26 @@
    "downgradeNotAllowed": "Not available - Downgrade not allowed",
    "errors": {
        "PLAN_HAS_CLIENTS": "Cannot delete this plan because there are clients subscribed to it."
+   },
+   "planNames": {
+       "plan base": "Base Plan",
+       "plan bronce": "Bronze Plan",
+       "plan plata": "Silver Plan",
+       "plan oro": "Gold Plan",
+       "plan globo": "Globe Plan"
+   },
+   "benefitNames": {
+       "acceso a sala de musculación": "Weight room access",
+       "uso de vestuarios y lockers": "Locker room & lockers access",
+       "evaluación física inicial": "Initial fitness assessment",
+       "seguimiento de rutina personalizada": "Personalized workout tracking",
+       "evaluación física mensual": "Monthly fitness assessment",
+       "2 sesiones de personal trainer": "2 Personal Trainer sessions",
+       "acceso a zona cardio y funcional": "Cardio & functional zone access",
+       "clases ilimitadas": "Unlimited classes",
+       "acceso libre a piscina climatizada": "Free heated pool access",
+       "estacionamiento privado incluido": "Private parking included",
+       "personal trainer dedicado": "Dedicated Personal Trainer",
+       "acceso a spa y sauna": "Spa & sauna access"
    }
 }

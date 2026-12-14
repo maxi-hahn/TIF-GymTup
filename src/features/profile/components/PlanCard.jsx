@@ -5,9 +5,11 @@ import toast from 'react-hot-toast'
 import Button from '@/shared/components/Button'
 import userService from '@/shared/services/userService'
 import RemovePlanModal from './RemovePlanModal'
+import { translatePlanName, translatePlanBenefit } from '@/shared/utils/planTranslations'
 
 const PlanCard = ({ planInfo, userId, onPlanUpdated }) => {
   const { t } = useTranslation('profile')
+  const { t: tPlans } = useTranslation('plans')
   const navigate = useNavigate()
   const [showRemoveModal, setShowRemoveModal] = useState(false)
   const [removing, setRemoving] = useState(false)
@@ -68,7 +70,7 @@ const PlanCard = ({ planInfo, userId, onPlanUpdated }) => {
           </span>
         </div>
 
-        <h3 className="profile-plan-name">{planInfo.planName}</h3>
+        <h3 className="profile-plan-name">{translatePlanName(planInfo.planName, tPlans)}</h3>
 
         {planInfo.planPrice && (
           <div className="profile-plan-price-row">
@@ -103,7 +105,7 @@ const PlanCard = ({ planInfo, userId, onPlanUpdated }) => {
         {planInfo.benefits && planInfo.benefits.length > 0 && (
           <ul className="profile-plan-benefits-list">
             {planInfo.benefits.map((benefit, idx) => (
-              <li key={idx}>✓ {benefit}</li>
+              <li key={idx}>✓ {translatePlanBenefit(benefit, tPlans)}</li>
             ))}
           </ul>
         )}

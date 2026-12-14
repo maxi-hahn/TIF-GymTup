@@ -10,6 +10,7 @@ import authService from '@/shared/services/authService'
 import notificationService from '@/shared/services/notificationService'
 import toast from 'react-hot-toast'
 import Button from '@/shared/components/Button'
+import { translatePlanName } from '@/shared/utils/planTranslations'
 import './Navbar.css'
 
 const links = [
@@ -22,6 +23,7 @@ const Navbar = () => {
     const { t: tCommon } = useTranslation()
     const { t: tNotif } = useTranslation('notifications')
     const { t: tVerif } = useTranslation('verification')
+    const { t: tPlans } = useTranslation('plans')
     const [resendingVerification, setResendingVerification] = useState(false)
 
     const t = (key, options) => {
@@ -313,7 +315,7 @@ const Navbar = () => {
                     <div className="user-info-details">
                         <div className="user-info-plan">
                             {hasActivePlan && planInfo?.planName 
-                                ? planInfo.planName 
+                                ? translatePlanName(planInfo.planName, tPlans) 
                                 : t('noPlan')}
                         </div>
                         <div className="user-info-divider"></div>

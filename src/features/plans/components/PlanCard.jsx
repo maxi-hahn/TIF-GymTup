@@ -6,6 +6,7 @@ import userService from '@/shared/services/userService'
 import authService from '@/shared/services/authService'
 import ConfirmationModal from '@/shared/components/modals/ConfirmationModal'
 import { useAuth } from '@/shared/contexts/AuthContext'
+import { translatePlanName, translatePlanBenefit } from '@/shared/utils/planTranslations'
 import './PlanCard.css'
 
 const PlanCard = ({ plan, isMyActivePlan, hasActivePlan, currentPlanValue = 0 }) => {
@@ -83,7 +84,7 @@ const PlanCard = ({ plan, isMyActivePlan, hasActivePlan, currentPlanValue = 0 })
                 {benefitsList.map((benefit, index) => (
                     <li key={index} className="plan-card-benefit-item">
                         <span className="plan-card-benefit-check">✓</span>
-                        <span>{benefit}</span>
+                        <span>{translatePlanBenefit(benefit, t)}</span>
                     </li>
                 ))}
             </ul>
@@ -99,7 +100,7 @@ const PlanCard = ({ plan, isMyActivePlan, hasActivePlan, currentPlanValue = 0 })
                     </span>
                 )}
 
-                <h3 className="plan-card-name">{plan.name}</h3>
+                <h3 className="plan-card-name">{translatePlanName(plan.name, t)}</h3>
                 
                 <p className="plan-card-classes">
                     {plan.isUnlimited
