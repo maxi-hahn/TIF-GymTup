@@ -278,8 +278,8 @@ const UserRolesPage = () => {
                     <th>{t('tableEmail')}</th>
                     <th>{t('tableRole')}</th>
                     <th>{t('tableChangeRole')}</th>
-                    {/*<th>{t('tableStatus')}</th>
-                    <th>{t('tableActions')}</th>*/}
+                    <th>{t('tableStatus')}</th>
+                    <th>{t('tableActions')}</th>
                   </tr>
                 </thead>
                 <tbody>
@@ -292,7 +292,7 @@ const UserRolesPage = () => {
                       <Fragment key={u.email}>
                         {showRoleBreak && (
                           <tr className="um-role-separator">
-                            <td colSpan="5">
+                            <td colSpan="7">
                               <div className="um-role-separator-line">
                                 <span>
                                   {u.rol === 'Client' ? t('clientsSection') : t('adminsSection')}
@@ -343,7 +343,7 @@ const UserRolesPage = () => {
                               </select>
                             )}
                           </td>
-                                {/*<td>
+                          <td>
                             <span className={getStatusBadgeClass(u.isActive)}>
                               <span className={`um-status-dot ${u.isActive ? 'um-dot-active' : 'um-dot-inactive'}`}></span>
                               {u.isActive ? t('statusActive') : t('statusInactive')}
@@ -368,7 +368,7 @@ const UserRolesPage = () => {
                                 </button>
                               )}
                             </div>
-                          </td> */}
+                          </td>
                         </tr>
                       </Fragment>
                     )

@@ -44,9 +44,12 @@ const LoginPage = () => {
             await login(formData.email, formData.password)
             navigate('/')
         } catch (error) {
-            const msg = error.response?.status === 401
+            const status = error.response?.status
+            const msg = status === 401
                 ? t('invalidCredentials')
-                : t('genericError')
+                : status === 403
+                    ? t('accountDisabled')
+                    : t('genericError')
             setLoginError(msg)
             toast.error(msg, { duration: 5000 })
         }
