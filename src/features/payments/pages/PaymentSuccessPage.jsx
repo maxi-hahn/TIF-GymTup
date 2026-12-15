@@ -55,10 +55,10 @@ const PaymentSuccessPage = () => {
 
         <div className="payment-buttons">
           <button
-            onClick={() => navigate('/plans')}
+            onClick={() => navigate('/')}
             className="payment-button primary-button"
           >
-            Volver a Planes
+            Ir al Inicio
           </button>
           <button
             onClick={() => navigate('/classes')}

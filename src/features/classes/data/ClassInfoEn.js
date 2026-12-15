@@ -2,21 +2,21 @@ import yoga from '/class-yoga.png'
 import spinning from '/class-spinning.png'
 import funcional from '/class-funcional.png'
 import musculacion from '/class-strength.png'
-// import pilates from '../public/class-pilates.png'
-// import crossfit from '../public/class-crossfit.png'
-// import zumba from '../public/class-zumba.png'
-// import boxeo from '../public/class-boxeo.png'
-// import kickboxing from '../public/class-kickboxing.png'
-// import hiit from '../public/class-hiit.png'
-// import gap from '../public/class-gap.png'
-// import calistenia from '../public/class-calistenia.png'
-// import trx from '../public/class-trx.png'
-// import stretching from '../public/class-stretching.png'
-// import bodypump from '../public/class-bodypump.png'
-// import bodycombat from '../public/class-bodycombat.png'
-// import indoorwalking from '../public/class-indoorwalking.png'
-// import aerobox from '../public/class-aerobox.png'
-// import dancefit from '../public/class-dancefit.png'
+import pilates from '/class-pilates.jpg'
+import crossfit from '/class-crossfit.jpg'
+import zumba from '/gym-hero.png'
+import boxeo from '/class-bodycombat.jpg'
+import kickboxing from '/class-bodycombat.jpg'
+import hiit from '/class-hiit.jpg'
+import gap from '/class-gap.jpg'
+import calistenia from '/class-funcional.png'
+import trx from '/class-funcional.png'
+import stretching from '/class-yoga.png'
+import bodypump from '/class-bodypump.jpg'
+import bodycombat from '/class-bodycombat.jpg'
+import indoorwalking from '/class-indoorwalking.jpg'
+import aerobox from '/class-bodycombat.jpg'
+import dancefit from '/gym-hero.png'
 
 export const ClassInfoEn = {
   "yoga": {
@@ -62,7 +62,7 @@ export const ClassInfoEn = {
   },
 
   "Pilates": {
-    // image: pilates,
+    image: pilates,
     badge: "Control, posture, precision",
     description:
       "Controlled exercises that improve posture, flexibility, breathing, and core stability.",
@@ -90,7 +90,7 @@ export const ClassInfoEn = {
   },
 
   "CrossFit": {
-    // image: crossfit,
+    image: crossfit,
     badge: "Push your limits",
     description:
       "High-intensity functional workouts combining strength, gymnastics, and conditioning.",
@@ -104,7 +104,7 @@ export const ClassInfoEn = {
   },
 
   "Zumba": {
-    // image: zumba,
+    image: zumba,
     badge: "Dance your workout",
     description:
       "Dance-based fitness classes with Latin and international rhythms for a fun cardio workout.",
@@ -118,7 +118,7 @@ export const ClassInfoEn = {
   },
 
   "Boxeo": {
-    // image: boxeo,
+    image: boxeo,
     badge: "Technique and power",
     description:
       "Learn boxing fundamentals while improving endurance, agility, and coordination.",
@@ -132,7 +132,7 @@ export const ClassInfoEn = {
   },
 
   "Kickboxing": {
-    // image: kickboxing,
+    image: kickboxing,
     badge: "Power in every strike",
     description:
       "Dynamic workouts combining punches and kicks for strength and cardio.",
@@ -146,7 +146,7 @@ export const ClassInfoEn = {
   },
 
   "HIIT": {
-    // image: hiit,
+    image: hiit,
     badge: "Maximum intensity",
     description:
       "Short bursts of maximum effort alternated with recovery periods.",
@@ -160,7 +160,7 @@ export const ClassInfoEn = {
   },
 
   "GAP": {
-    // image: gap,
+    image: gap,
     badge: "Glutes, abs and legs",
     description:
       "Targeted workouts focusing on glutes, abdominals, and legs.",
@@ -174,7 +174,7 @@ export const ClassInfoEn = {
   },
 
   "Calistenia": {
-    // image: calistenia,
+    image: calistenia,
     badge: "Master your body",
     description:
       "Bodyweight exercises that build strength, balance, and body control.",
@@ -188,7 +188,7 @@ export const ClassInfoEn = {
   },
 
   "TRX": {
-    // image: trx,
+    image: trx,
     badge: "Train with suspension",
     description:
       "Suspension training that uses body weight to improve strength and stability.",
@@ -202,7 +202,7 @@ export const ClassInfoEn = {
   },
 
   "Stretching": {
-    // image: stretching,
+    image: stretching,
     badge: "Move freely",
     description:
       "Guided stretching sessions focused on flexibility, relaxation, and recovery.",
@@ -216,7 +216,7 @@ export const ClassInfoEn = {
   },
 
   "Body Pump": {
-    // image: bodypump,
+    image: bodypump,
     badge: "Strength meets rhythm",
     description:
       "Barbell workouts performed to music using high repetitions and moderate weights.",
@@ -230,7 +230,7 @@ export const ClassInfoEn = {
   },
 
   "Body Combat": {
-    // image: bodycombat,
+    image: bodycombat,
     badge: "Release your energy",
     description:
       "Martial arts-inspired class combining intense cardio with combat movements.",
@@ -244,7 +244,7 @@ export const ClassInfoEn = {
   },
 
   "Indoor Walking": {
-    // image: indoorwalking,
+    image: indoorwalking,
     badge: "Walk towards your goals",
     description:
       "Cardiovascular training on treadmills with different incline and speed levels.",
@@ -258,7 +258,7 @@ export const ClassInfoEn = {
   },
 
   "Aerobox": {
-    // image: aerobox,
+    image: aerobox,
     badge: "Cardio with punches",
     description:
       "Aerobic routine inspired by boxing movements without physical contact.",
@@ -272,7 +272,7 @@ export const ClassInfoEn = {
   },
 
   "Dance Fit": {
-    // image: dancefit,
+    image: dancefit,
     badge: "Train by dancing",
     description:
       "Dynamic choreographies that combine dance and cardiovascular training.",
