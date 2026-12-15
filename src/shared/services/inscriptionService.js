@@ -20,6 +20,16 @@ const inscriptionService = {
   getNextClassDate: async (scheduleId) => {
     const response = await axiosClient.get(`/Inscription/next-date/${scheduleId}`)
     return response.data
+  },
+
+  getScheduleEnrolledUsers: async (scheduleId) => {
+    const response = await axiosClient.get(`/Inscription/schedule/${scheduleId}`)
+    return response.data
+  },
+
+  unsubscribeUser: async (userId, scheduleId) => {
+    const response = await axiosClient.delete(`/Inscription/user/${userId}/${scheduleId}`)
+    return response.data
   }
 }
 

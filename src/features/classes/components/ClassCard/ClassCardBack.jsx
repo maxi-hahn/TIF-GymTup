@@ -17,7 +17,8 @@ const ClassCardBack = ({
   onDeleteSchedule,
   onEditSchedule,
   onCreateSchedule,
-  onUpdateCapacity
+  onUpdateCapacity,
+  onUserUnsubscribed
 }) => {
   const { t } = useTranslation('classes')
   const [isEditingCapacity, setIsEditingCapacity] = useState(false)
@@ -145,6 +146,7 @@ const ClassCardBack = ({
               onToggleScheduleStatus={onToggleScheduleStatus}
               onDeleteSchedule={onDeleteSchedule}
               onEditSchedule={onEditSchedule}
+              onUserUnsubscribed={onUserUnsubscribed}
             />
           ))
         })()}

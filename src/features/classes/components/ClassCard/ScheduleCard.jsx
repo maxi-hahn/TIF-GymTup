@@ -4,6 +4,7 @@ import dayOfWeekMap from '@/utils/dayOfWeekMap'
 import './ScheduleClassCard.css'
 import { useAuth } from '@/shared/contexts/AuthContext'
 import ScheduleManagementModal from '@/shared/components/modals/ScheduleManagementModal'
+import ScheduleEnrolledUsersModal from '@/shared/components/modals/ScheduleEnrolledUsersModal'
 import ConfirmationModal from '@/shared/components/modals/ConfirmationModal'
 import { TIME_SLOTS, DAYS_ORDER } from '@/utils/scheduleConstants'
 import { useNavigate } from 'react-router-dom'
@@ -17,12 +18,14 @@ const ScheduleCard = ({
   isAdmin,
   onEditSchedule,
   onToggleScheduleStatus,
-  onDeleteSchedule
+  onDeleteSchedule,
+  onUserUnsubscribed
 }) => {
   const navigate = useNavigate()
   const { user } = useAuth()
   const { t } = useTranslation('classes')
   const [showManagementModal, setShowManagementModal] = useState(false)
+  const [showEnrolledModal, setShowEnrolledModal] = useState(false)
   const [showConfirmModal, setShowConfirmModal] = useState(false)
 
   // Inline Editing state
@@ -234,6 +237,14 @@ const ScheduleCard = ({
               <button
                 type="button"
                 className="schedule-edit-btn"
+                onClick={() => setShowEnrolledModal(true)}
+                title={t('viewEnrolledUsers')}
+              >
+                👥
+              </button>
+              <button
+                type="button"
+                className="schedule-edit-btn"
                 onClick={() => {
                   setEditDay(schedule.dayOfWeek)
                   setEditStartTime(
@@ -311,6 +322,14 @@ const ScheduleCard = ({
           onDisable={handleDisable}
           onDelete={handleDelete}
           onClose={() => setShowManagementModal(false)}
+        />
+      )}
+
+      {showEnrolledModal && (
+        <ScheduleEnrolledUsersModal
+          schedule={schedule}
+          onClose={() => setShowEnrolledModal(false)}
+          onUserUnsubscribed={onUserUnsubscribed}
         />
       )}
     </div>

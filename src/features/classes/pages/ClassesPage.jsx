@@ -280,6 +280,7 @@ const ClassesPage = () => {
                 onCreateClass={handleCreateClass}
                 onCreateSchedule={handleCreateSchedule}
                 onUpdateCapacity={handleUpdateCapacity}
+                onUserUnsubscribed={loadData}
             />
 
             <ConfirmationModal

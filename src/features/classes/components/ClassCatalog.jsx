@@ -16,7 +16,8 @@ const ClassCatalog = ({
   onDeleteSchedule,
   onCreateClass,
   onCreateSchedule,
-  onUpdateCapacity
+  onUpdateCapacity,
+  onUserUnsubscribed
 }) => {
   return (
     <section className="class-catalog">
@@ -47,6 +48,7 @@ const ClassCatalog = ({
             onDeleteSchedule={onDeleteSchedule}
             onCreateSchedule={onCreateSchedule}
             onUpdateCapacity={onUpdateCapacity}
+            onUserUnsubscribed={onUserUnsubscribed}
           />
         ))
       )}

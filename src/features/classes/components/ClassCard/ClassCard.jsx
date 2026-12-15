@@ -16,7 +16,8 @@ const ClassCard = ({
   onDeleteSchedule,
   onEditSchedule,
   onCreateSchedule,
-  onUpdateCapacity
+  onUpdateCapacity,
+  onUserUnsubscribed
 }) => {
   const [showBack, setShowBack] = useState(false)
   const [showManagementModal, setShowManagementModal] = useState(false)
@@ -57,6 +58,7 @@ const ClassCard = ({
             onEditSchedule={onEditSchedule}
             onCreateSchedule={onCreateSchedule}
             onUpdateCapacity={onUpdateCapacity}
+            onUserUnsubscribed={onUserUnsubscribed}
           />
         ) : (
           <ClassCardFront
