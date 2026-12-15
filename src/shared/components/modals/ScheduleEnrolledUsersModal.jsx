@@ -69,8 +69,33 @@ const ScheduleEnrolledUsersModal = ({
         style={{ maxWidth: '520px', width: '92%' }}
         onClick={(event) => event.stopPropagation()}
       >
-        <div className="schedule-modal-header">
-          <h2>{t('enrolledUsersListTitle')}</h2>
+        <div
+          className="schedule-modal-header"
+          style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: '12px' }}
+        >
+          <h2 style={{ margin: 0 }}>{t('enrolledUsersListTitle')}</h2>
+          <button
+            type="button"
+            aria-label={t('close')}
+            onClick={onClose}
+            style={{
+              width: '32px',
+              height: '32px',
+              borderRadius: '8px',
+              border: '1px solid rgba(255, 255, 255, 0.14)',
+              background: 'rgba(255, 255, 255, 0.06)',
+              color: '#b0c4d6',
+              fontSize: '16px',
+              lineHeight: 1,
+              display: 'inline-flex',
+              alignItems: 'center',
+              justifyContent: 'center',
+              cursor: 'pointer',
+              flexShrink: 0,
+            }}
+          >
+            ✕
+          </button>
         </div>
 
         <p className="schedule-modal-info">
@@ -85,7 +110,6 @@ const ScheduleEnrolledUsersModal = ({
             padding: '12px',
             maxHeight: '300px',
             overflowY: 'auto',
-            marginBottom: '18px',
           }}
         >
           {loading ? (
@@ -166,14 +190,6 @@ const ScheduleEnrolledUsersModal = ({
             </div>
           )}
         </div>
-
-        <button
-          type="button"
-          className="schedule-modal-close"
-          onClick={onClose}
-        >
-          {t('close')}
-        </button>
       </div>
     </div>,
     document.body
