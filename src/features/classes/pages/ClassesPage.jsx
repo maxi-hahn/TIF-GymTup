@@ -37,10 +37,12 @@ const ClassesPage = () => {
   }, [])
 
   useEffect(() => {
-    // refreshUser solo una vez al montar, para sincronizar datos del navbar
-    refreshUser()
+    // refreshUser solo si es cliente autenticado, para sincronizar datos del navbar
+    if (isClient) {
+      refreshUser()
+    }
     loadData()
-  }, [loadData]) // eslint-disable-line react-hooks/exhaustive-deps
+  }, [loadData, isClient]) // eslint-disable-line react-hooks/exhaustive-deps
 
   const openCancelModal = (scheduleId) => {
     setScheduleToCancel(scheduleId)
